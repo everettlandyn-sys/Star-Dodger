@@ -149,10 +149,17 @@ class StarDodger(FloatLayout):
         return label
 
     def update_hud(self):
-        self.hud_level.text = f"[b]LEVEL {self.level}[/b]"
+        level_text = f"[b]LEVEL {self.level}[/b]"
         hearts = " ".join("♥" for _ in range(max(0, self.lives)))
-        self.hud_lives.text = f"[color=ff5875]{hearts or '0'}[/color]"
-        self.hud_score.text = f"[b]SCORE {self.score}[/b]"
+        lives_text = f"[color=ff5875]{hearts or '0'}[/color]"
+        score_text = f"[b]SCORE {self.score}[/b]"
+        # Avoid forcing Kivy to relayout labels when their values have not changed.
+        if self.hud_level.text != level_text:
+            self.hud_level.text = level_text
+        if self.hud_lives.text != lives_text:
+            self.hud_lives.text = lives_text
+        if self.hud_score.text != score_text:
+            self.hud_score.text = score_text
 
     def make_button(self, text, size_hint, y, x=0.5):
         return Button(
@@ -823,6 +830,8 @@ class StarDodger(FloatLayout):
             self.hint.text = f"SPEED BOOST  {self.speed_boost_time:.1f}s"
         else:
             self.hint.text = "DEFEAT THE BOSS!" if self.boss else "DODGE METEORS • COLLECT STARS • GRAB POWER-UPS"
+        # Refresh the dedicated HUD after score, lives, or level can change.
+        self.update_hud()
         self.redraw()
         return True
 
