@@ -1,7 +1,9 @@
 import math
+import os
 from random import randint, uniform
 
 from kivy.app import App
+from kivy.storage.jsonstore import JsonStore
 from kivy.core.text import Label as CoreLabel
 from kivy.clock import Clock
 from kivy.graphics import Color, Ellipse, Line, Rectangle, RoundedRectangle, Triangle, PushMatrix, PopMatrix, Translate
@@ -43,6 +45,21 @@ class StarDodger(FloatLayout):
         self.screen = "home"
         self.difficulty = "Normal"
         self.best_score = 0
+        # Keep the personal best between app launches using Android's private
+        # app-data directory. If storage is unavailable or damaged, keep the
+        # game playable with a fresh in-memory score.
+        self.save_store = None
+        try:
+            app = App.get_running_app()
+            if app is not None:
+                save_path = os.path.join(app.user_data_dir, "star_dodger_save.json")
+                self.save_store = JsonStore(save_path)
+                if self.save_store.exists("game"):
+                    saved_game = self.save_store.get("game")
+                    self.best_score = max(0, int(saved_game.get("best_score", 0)))
+        except (OSError, TypeError, ValueError):
+            self.save_store = None
+            self.best_score = 0
         self.background_stars = [
             (uniform(0.02, 0.98), uniform(0.02, 0.98), uniform(1.0, 2.8))
             for _ in range(150)
@@ -338,8 +355,15 @@ class StarDodger(FloatLayout):
         Clock.unschedule(self.update)
         self.game_started = False
         self.screen = "over"
-        self.is_new_best = self.score > self.best_score
-        self.best_score = max(self.best_score, self.score)
+        previous_best = self.best_score
+        self.is_new_best = self.score > previous_best
+        self.best_score = max(previous_best, self.score)
+        if self.is_new_best and self.save_store is not None:
+            try:
+                self.save_store.put("game", best_score=self.best_score)
+            except (OSError, TypeError, ValueError):
+                # A storage problem should never prevent the game-over screen.
+                pass
         # The fail screen is drawn directly on the game canvas for consistent
         # sizing on Android devices; only the two action buttons remain widgets.
         for widget in (self.title, self.subtitle, self.info, self.hint):
