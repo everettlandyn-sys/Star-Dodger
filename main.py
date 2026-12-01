@@ -27,6 +27,7 @@ class StarDodger(FloatLayout):
         self.powerup_spawn_time = 7.0
         self.shield_time = 0.0
         self.speed_boost_time = 0.0
+        self.hit_cooldown = 0.0
         self.particles = []
         self.blasts = []
         self.bullets = []
@@ -277,6 +278,7 @@ class StarDodger(FloatLayout):
         self.powerup_spawn_time = 7.0
         self.shield_time = 0.0
         self.speed_boost_time = 0.0
+        self.hit_cooldown = 0.0
         self.particles.clear()
         self.blasts.clear()
         self.bullets.clear()
@@ -519,6 +521,19 @@ class StarDodger(FloatLayout):
                 uniform(0.2, 0.6), uniform(1.5, 4.5)
             ])
 
+    def take_player_hit(self, x, y, shield_blast_size, hit_blast_size):
+        """Apply one hit, then briefly protect the ship from overlapping damage."""
+        if self.shield_time > 0:
+            self.shield_time = 0.0
+            self.hit_cooldown = max(self.hit_cooldown, 0.85)
+            self.explode(x, y, shield_blast_size)
+        elif self.hit_cooldown <= 0:
+            self.lives = max(0, self.lives - 1)
+            self.hit_cooldown = 0.85
+            self.explode(x, y, hit_blast_size)
+        else:
+            self.explode(x, y, hit_blast_size)
+
     def circle_hits_ship(self, cx, cy, radius):
         """Pixel-space circle vs. the visible ship silhouette; glow is ignored."""
         w, h = self.width, self.height
@@ -568,6 +583,7 @@ class StarDodger(FloatLayout):
         self.shower_time = max(0.0, self.shower_time - dt)
         self.shield_time = max(0.0, self.shield_time - dt)
         self.speed_boost_time = max(0.0, self.speed_boost_time - dt)
+        self.hit_cooldown = max(0.0, self.hit_cooldown - dt)
         self.powerup_spawn_time -= dt
         if self.powerup_spawn_time <= 0:
             self.powerups.append([uniform(0.10, 0.90), 1.08, randint(0, 2)])
@@ -668,12 +684,7 @@ class StarDodger(FloatLayout):
             if self.circle_hits_ship(self.x + enemy[0] * self.width,
                                      self.y + enemy[1] * self.height, 13):
                 self.enemies.remove(enemy)
-                if self.shield_time > 0:
-                    self.shield_time = 0.0
-                    self.explode(enemy[0], enemy[1], 20)
-                else:
-                    self.lives -= 1
-                    self.explode(enemy[0], enemy[1], 18)
+                self.take_player_hit(enemy[0], enemy[1], 20, 18)
 
         for shot in self.enemy_shots[:]:
             shot[0] += shot[2] * dt
@@ -683,12 +694,7 @@ class StarDodger(FloatLayout):
             elif self.circle_hits_ship(self.x + shot[0] * self.width,
                                        self.y + shot[1] * self.height, 8):
                 self.enemy_shots.remove(shot)
-                if self.shield_time > 0:
-                    self.shield_time = 0.0
-                    self.explode(shot[0], shot[1], 18)
-                else:
-                    self.lives -= 1
-                    self.explode(shot[0], shot[1], 14)
+                self.take_player_hit(shot[0], shot[1], 18, 14)
 
         if self.boss is not None:
             boss = self.boss
@@ -771,12 +777,7 @@ class StarDodger(FloatLayout):
                     self.x + shot[0] * self.width,
                     self.y + shot[1] * self.height, 8):
                 self.boss_shots.remove(shot)
-                if self.shield_time > 0:
-                    self.shield_time = 0.0
-                    self.explode(shot[0], shot[1], 22)
-                else:
-                    self.lives -= 1
-                    self.explode(shot[0], shot[1], 16)
+                self.take_player_hit(shot[0], shot[1], 22, 16)
 
         # Use a tighter collision box than the visible ship and meteor glow.
         # The meteor must overlap both horizontally and vertically to cause damage.
@@ -788,12 +789,7 @@ class StarDodger(FloatLayout):
                     self.x + meteor[0] * self.width,
                     self.y + meteor[1] * self.height, 15 * meteor[2]):
                 self.asteroids.remove(meteor)
-                if self.shield_time > 0:
-                    self.shield_time = 0.0
-                    self.explode(meteor[0], meteor[1], 26)
-                else:
-                    self.lives -= 1
-                    self.explode(meteor[0], meteor[1], 20)
+                self.take_player_hit(meteor[0], meteor[1], 26, 20)
 
         for star in self.stars[:]:
             star[1] -= dt * 0.3
@@ -1252,6 +1248,10 @@ class StarDodger(FloatLayout):
                 px, py = self.x + self.player_x * w, self.y + self.player_y * h
                 Color(0.05, 0.65, 1, 0.2)
                 Ellipse(pos=(px - 34, py - 22), size=(68, 68))
+                if self.hit_cooldown > 0:
+                    flash = 0.35 + 0.25 * math.sin(self.level_time * 22)
+                    Color(0.55, 0.92, 1, flash)
+                    Line(circle=(px, py, 40), width=1.7)
                 # Layered, flickering engine plume behind the ship.
                 flame = 20 + 7 * (0.5 + 0.5 * math.sin(self.level_time * 28))
                 Color(1, 0.22, 0.035, 0.30)
