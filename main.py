@@ -449,13 +449,12 @@ class StarDodger(FloatLayout):
 
     def move_player_to(self, x, y):
         if self.width > 0 and self.height > 0:
-            # Direct touch steering: keep the ship centered under the finger
-            # with no easing lag, while clamping it inside the playfield.
+            # Touch sets a destination; update() eases the ship toward it
+            # so dragging feels like smooth flight rather than teleporting.
             nx = max(0.055, min(0.945, (x - self.x) / self.width))
             ny = max(0.10, min(0.90, (y - self.y) / self.height))
-            self.player_target_x = self.player_x = nx
-            self.player_target_y = self.player_y = ny
-            self.redraw()
+            self.player_target_x = nx
+            self.player_target_y = ny
 
     def on_touch_down(self, touch):
         # All menu screens use explicit canvas hit zones for reliable Android taps.
@@ -577,9 +576,10 @@ class StarDodger(FloatLayout):
         self.score_time += dt
         self.background_drift = (self.background_drift + dt * 0.018) % 1.0
         self.transition_time = max(0.0, self.transition_time - dt)
-        # Position is updated directly by touch events for zero-easing input.
-        self.player_x = self.player_target_x
-        self.player_y = self.player_target_y
+        # Smoothly follow the latest touch destination with frame-rate-safe easing.
+        steering = min(1.0, dt * 18.0)
+        self.player_x += (self.player_target_x - self.player_x) * steering
+        self.player_y += (self.player_target_y - self.player_y) * steering
         self.shower_time = max(0.0, self.shower_time - dt)
         self.shield_time = max(0.0, self.shield_time - dt)
         self.speed_boost_time = max(0.0, self.speed_boost_time - dt)
