@@ -530,8 +530,9 @@ class StarDodger(FloatLayout):
             self.lives = max(0, self.lives - 1)
             self.hit_cooldown = 0.85
             self.explode(x, y, hit_blast_size)
-        else:
-            self.explode(x, y, hit_blast_size)
+        # Ignore repeat contacts during the grace period. The first hit already
+        # created its impact effect; spawning another blast every frame while
+        # overlapping an obstacle only adds visual noise and needless particles.
 
     def circle_hits_ship(self, cx, cy, radius):
         """Pixel-space circle vs. the visible ship silhouette; glow is ignored."""
