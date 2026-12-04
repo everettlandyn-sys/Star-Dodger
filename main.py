@@ -714,9 +714,13 @@ class StarDodger(FloatLayout):
                     dx = max(-0.42, min(0.42, (self.player_x - boss[0]) * 0.72))
                     self.boss_shots.append([boss[0], origin_y, dx, -shot_speed])
                 elif boss_type == 1:
-                    # Twin Blaster: a wide five-shot fan.
+                    # Twin Blaster: a five-shot fan that gently centers on the
+                    # player's lane, while the outer bolts preserve dodge gaps.
+                    fan_aim = max(-0.20, min(0.20, (self.player_x - boss[0]) * 0.45))
                     for offset in (-0.34, -0.17, 0.0, 0.17, 0.34):
-                        self.boss_shots.append([boss[0], origin_y, offset, -shot_speed])
+                        self.boss_shots.append([
+                            boss[0], origin_y, offset + fan_aim, -shot_speed
+                        ])
                 elif boss_type == 2:
                     # Meteor Titan: drops a short, staggered meteor volley.
                     for lane in (-0.20, 0.0, 0.20):
