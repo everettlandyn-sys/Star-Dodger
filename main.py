@@ -703,7 +703,12 @@ class StarDodger(FloatLayout):
             boss[4] += dt
             boss[0] = 0.5 + math.sin(boss[4] * (0.72 + boss_type * 0.10)) * (0.25 if boss_type == 2 else 0.31)
             boss[5] += dt
-            attack_interval = max(0.34, 1.12 - (self.level // 5) * 0.075)
+            # Bosses enter an enrage phase below half health: attacks come
+            # faster, but retain a minimum interval so the pattern stays readable.
+            boss_phase_two = boss[2] <= boss[3] * 0.5
+            attack_interval = max(0.30, 1.12 - (self.level // 5) * 0.075)
+            if boss_phase_two:
+                attack_interval *= 0.78
             if boss[5] >= attack_interval:
                 boss[5] = 0.0
                 difficulty_boost = {"Easy": 0.88, "Normal": 1.0, "Hard": 1.14}[self.difficulty]
@@ -845,7 +850,8 @@ class StarDodger(FloatLayout):
             return False
 
         boss_names = ("SCOUT DESTROYER", "TWIN BLASTER", "METEOR TITAN", "VOID REAPER", "GALAXY OVERLORD")
-        boss_text = f"   {boss_names[int(self.boss[6]) % 5]}  {self.boss[2]}/{self.boss[3]}" if self.boss else ""
+        boss_phase_label = "  PHASE 2" if self.boss and self.boss[2] <= self.boss[3] * 0.5 else ""
+        boss_text = f"   {boss_names[int(self.boss[6]) % 5]}  {self.boss[2]}/{self.boss[3]}{boss_phase_label}" if self.boss else ""
         self.info.text = f"LEVEL {self.level}       ♥ {self.lives} LIVES{boss_text}\nSCORE {self.score}"
         if self.boss_notice > 0:
             self.hint.text = "⚠  BOSS INCOMING!"
