@@ -715,9 +715,16 @@ class StarDodger(FloatLayout):
                 shot_speed = (0.25 + self.level * 0.012) * difficulty_boost
                 origin_y = boss[1] - 0.08
                 if boss_type == 0:
-                    # Scout Destroyer: one shot leads the player's current position.
+                    # Scout Destroyer: phase two adds two slower wing bolts around
+                    # its usual aimed shot, creating a readable three-lane dodge.
                     dx = max(-0.42, min(0.42, (self.player_x - boss[0]) * 0.72))
                     self.boss_shots.append([boss[0], origin_y, dx, -shot_speed])
+                    if boss_phase_two:
+                        wing_speed = shot_speed * 0.88
+                        for offset in (-0.16, 0.16):
+                            self.boss_shots.append([
+                                boss[0], origin_y, dx + offset, -wing_speed
+                            ])
                 elif boss_type == 1:
                     # Twin Blaster: a five-shot fan that gently centers on the
                     # player's lane, while the outer bolts preserve dodge gaps.
