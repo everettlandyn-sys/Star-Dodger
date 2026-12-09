@@ -726,12 +726,19 @@ class StarDodger(FloatLayout):
                                 boss[0], origin_y, dx + offset, -wing_speed
                             ])
                 elif boss_type == 1:
-                    # Twin Blaster: a five-shot fan that gently centers on the
-                    # player's lane, while the outer bolts preserve dodge gaps.
+                    # Twin Blaster: its five-shot fan becomes a wider seven-shot
+                    # spread in phase two. The two outer bolts travel more slowly
+                    # so players still have time to read and dodge the pattern.
                     fan_aim = max(-0.20, min(0.20, (self.player_x - boss[0]) * 0.45))
-                    for offset in (-0.34, -0.17, 0.0, 0.17, 0.34):
+                    fan_offsets = (
+                        (-0.42, -0.28, -0.14, 0.0, 0.14, 0.28, 0.42)
+                        if boss_phase_two else
+                        (-0.34, -0.17, 0.0, 0.17, 0.34)
+                    )
+                    for index, offset in enumerate(fan_offsets):
+                        bolt_speed = shot_speed * (0.84 if boss_phase_two and index in (0, len(fan_offsets) - 1) else 1.0)
                         self.boss_shots.append([
-                            boss[0], origin_y, offset + fan_aim, -shot_speed
+                            boss[0], origin_y, offset + fan_aim, -bolt_speed
                         ])
                 elif boss_type == 2:
                     # Meteor Titan: drops a short, staggered meteor volley.
