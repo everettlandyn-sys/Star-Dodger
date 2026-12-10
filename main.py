@@ -741,11 +741,14 @@ class StarDodger(FloatLayout):
                             boss[0], origin_y, offset + fan_aim, -bolt_speed
                         ])
                 elif boss_type == 2:
-                    # Meteor Titan: drops a short, staggered meteor volley.
-                    for lane in (-0.20, 0.0, 0.20):
+                    # Meteor Titan: phase two widens its staggered meteor volley.
+                    lanes = (-0.30, -0.15, 0.0, 0.15, 0.30) if boss_phase_two else (-0.20, 0.0, 0.20)
+                    for lane_index, lane in enumerate(lanes):
+                        lane_y = origin_y + (0.035 if boss_phase_two and lane_index % 2 else 0.0)
+                        lane_speed = shot_speed * (0.72 if boss_phase_two and lane_index in (0, len(lanes) - 1) else 0.82)
                         self.asteroids.append([
                             max(0.06, min(0.94, boss[0] + lane + uniform(-0.045, 0.045))),
-                            origin_y, uniform(1.05, 1.35), shot_speed * 0.82,
+                            lane_y, uniform(1.05, 1.35), lane_speed,
                             randint(0, 3), uniform(0, math.tau)
                         ])
                 elif boss_type == 3:
