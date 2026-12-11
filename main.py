@@ -752,10 +752,14 @@ class StarDodger(FloatLayout):
                             randint(0, 3), uniform(0, math.tau)
                         ])
                 elif boss_type == 3:
-                    # Void Reaper: rotating spiral volley.
+                    # Void Reaper: its spiral widens from four bolts to six
+                    # offset spokes in phase two, making the pattern harder to
+                    # read without suddenly increasing projectile speed.
                     spin = boss[4] * 1.7
-                    for index in range(4):
-                        angle = spin + index * (math.tau / 4)
+                    spoke_count = 6 if boss_phase_two else 4
+                    phase_offset = math.pi / 6 if boss_phase_two else 0.0
+                    for index in range(spoke_count):
+                        angle = spin + phase_offset + index * (math.tau / spoke_count)
                         self.boss_shots.append([
                             boss[0], origin_y,
                             math.cos(angle) * shot_speed * 0.78,
