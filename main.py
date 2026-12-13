@@ -766,13 +766,30 @@ class StarDodger(FloatLayout):
                             -abs(math.sin(angle) * shot_speed * 0.55) - shot_speed * 0.42
                         ])
                 else:
-                    # Galaxy Overlord: alternates a targeted blast and a dense fan.
+                    # Galaxy Overlord: its final phase adds two slower wing
+                    # bolts to the aimed blast and widens its alternating fan.
                     if int(boss[4] / 2.4) % 2 == 0:
                         dx = max(-0.48, min(0.48, (self.player_x - boss[0]) * 0.82))
                         self.boss_shots.append([boss[0], origin_y, dx, -shot_speed * 1.12])
+                        if boss_phase_two:
+                            for offset in (-0.18, 0.18):
+                                self.boss_shots.append([
+                                    boss[0], origin_y, dx + offset, -shot_speed * 0.82
+                                ])
                     else:
-                        for offset in (-0.30, -0.15, 0.0, 0.15, 0.30):
-                            self.boss_shots.append([boss[0], origin_y, offset, -shot_speed * 0.92])
+                        fan_offsets = (
+                            (-0.42, -0.28, -0.14, 0.0, 0.14, 0.28, 0.42)
+                            if boss_phase_two else
+                            (-0.30, -0.15, 0.0, 0.15, 0.30)
+                        )
+                        for index, offset in enumerate(fan_offsets):
+                            bolt_speed = shot_speed * (
+                                0.82 if boss_phase_two and index in (0, len(fan_offsets) - 1)
+                                else 0.92
+                            )
+                            self.boss_shots.append([
+                                boss[0], origin_y, offset, -bolt_speed
+                            ])
 
             for bullet in self.bullets[:]:
                 if abs(bullet[0] - boss[0]) < 0.13 and abs(bullet[1] - boss[1]) < 0.12:
