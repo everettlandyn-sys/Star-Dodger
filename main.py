@@ -1606,6 +1606,13 @@ class StarDodger(FloatLayout):
                     Rectangle(pos=(bar_x, bar_y), size=(bar_w, 9))
                     Color(boss_glow[0], boss_glow[1], boss_glow[2], 1)
                     Rectangle(pos=(bar_x, bar_y), size=(bar_w * max(0, hp) / max_hp, 9))
+                    # Show the remaining boss health numerically as well as by bar length.
+                    hp_percent = int(100 * max(0, hp) / max_hp)
+                    self.draw_centered_canvas_text(
+                        f"BOSS HEALTH  {hp_percent}%",
+                        self.x + w * 0.5, bar_y + 18,
+                        max(10, min(15, w * 0.024)), (0.88, 0.96, 1, 0.95)
+                    )
                     if self.boss_notice > 0:
                         Color(1, 0.25, 0.35, 1)
 
