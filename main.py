@@ -38,6 +38,7 @@ class StarDodger(FloatLayout):
         self.boss = None
         self.shot_time = 0.0
         self.boss_notice = 0.0
+        self.next_boss_level = 5
         self.level = 1
         self.level_time = 0.0
         self.score_time = 0.0
@@ -289,6 +290,7 @@ class StarDodger(FloatLayout):
         self.boss = None
         self.shot_time = 0.0
         self.boss_notice = 0.0
+        self.next_boss_level = 5
         self.level = 1
         self.level_time = 0.0
         self.score_time = 0.0
@@ -596,13 +598,17 @@ class StarDodger(FloatLayout):
             self.transition_time = self.transition_duration
             self.score += 25
             self.shower_time = 4.5
-            if self.level % 5 == 0 and self.boss is None:
-                boss_index = self.level // 5 - 1
-                boss_hp = min(50, 10 + self.level * 2)
-                boss_type = boss_index % 5
-                self.boss = [0.5, 0.80, boss_hp, boss_hp, 0.0, 0.0, boss_type]
-                self.boss_notice = 3.0
-                self.boss_shots.clear()
+
+        # Queue boss milestones reached while another boss is still alive.
+        if self.boss is None and self.level >= self.next_boss_level:
+            boss_level = self.next_boss_level
+            boss_index = boss_level // 5 - 1
+            boss_hp = min(50, 10 + boss_level * 2)
+            boss_type = boss_index % 5
+            self.boss = [0.5, 0.80, boss_hp, boss_hp, 0.0, 0.0, boss_type]
+            self.boss_notice = 3.0
+            self.boss_shots.clear()
+            self.next_boss_level += 5
 
         if self.score_time >= 1:
             points = int(self.score_time)
