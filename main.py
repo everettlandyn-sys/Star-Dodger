@@ -36,6 +36,7 @@ class StarDodger(FloatLayout):
         self.enemy_shots = []
         self.enemy_spawn_time = 4.0
         self.boss = None
+        self.boss_hit_flash = 0.0
         self.shot_time = 0.0
         self.boss_notice = 0.0
         self.next_boss_level = 5
@@ -289,6 +290,7 @@ class StarDodger(FloatLayout):
         self.enemy_shots.clear()
         self.enemy_spawn_time = 4.0
         self.boss = None
+        self.boss_hit_flash = 0.0
         self.shot_time = 0.0
         self.boss_notice = 0.0
         self.next_boss_level = 5
@@ -589,6 +591,7 @@ class StarDodger(FloatLayout):
         self.shield_time = max(0.0, self.shield_time - dt)
         self.speed_boost_time = max(0.0, self.speed_boost_time - dt)
         self.hit_cooldown = max(0.0, self.hit_cooldown - dt)
+        self.boss_hit_flash = max(0.0, self.boss_hit_flash - dt)
         self.powerup_spawn_time -= dt
         if self.powerup_spawn_time <= 0:
             self.powerups.append([uniform(0.10, 0.90), 1.08, randint(0, 2)])
@@ -806,6 +809,7 @@ class StarDodger(FloatLayout):
                 if abs(bullet[0] - boss[0]) < 0.13 and abs(bullet[1] - boss[1]) < 0.12:
                     self.bullets.remove(bullet)
                     boss[2] -= 1
+                    self.boss_hit_flash = 0.22
                     self.explode(boss[0] + uniform(-0.08, 0.08), boss[1], 5)
                     if boss[2] <= 0:
                         self.score += 250 + self.level * 20
@@ -1610,6 +1614,10 @@ class StarDodger(FloatLayout):
                             Line(points=[x + side * radius * 0.42, y + radius * 0.75,
                                          x + side * radius * 1.85, y + radius * 1.55,
                                          x + side * radius * 1.45, y + radius * 0.15], width=3)
+                    if self.boss_hit_flash > 0:
+                        flash_alpha = 0.75 * (self.boss_hit_flash / 0.22)
+                        Color(0.82, 0.96, 1.0, flash_alpha)
+                        Line(circle=(x, y, radius * 1.48), width=3.2)
                     bar_w = w * 0.62
                     bar_x = self.x + (w - bar_w) * 0.5
                     bar_y = self.y + h * 0.91
